@@ -1,5 +1,12 @@
 # FitAgenda — Sistema de Agendamento de Academia
-React + Vite, React Router, TanStack Query, Supabase Auth e PostgreSQL. Sem modo local ou troca artificial de perfil.
+React + Vite, React Router, TanStack Query, Supabase Auth e PostgreSQL. Sem variáveis do Supabase, a aplicação inicia em modo demonstração persistido no navegador.
+
+## Executar imediatamente em modo demonstração
+1. Execute `npm install` e depois `npm run dev`.
+2. Abra o endereço exibido pelo Vite.
+3. Use os botões da tela de login ou as contas `admin@fitagenda.local` e `aluno@fitagenda.local`, ambas com senha `123456`.
+
+O modo demonstração permite validar navegação, cadastros, reservas e cancelamentos sem criar um projeto remoto. Os dados ficam somente no `localStorage` do navegador.
 
 ## Configuração (projeto Supabase novo)
 1. Crie um projeto em https://supabase.com/dashboard. No SQL Editor execute integralmente `supabase/schema.sql` uma vez, depois `supabase/seed.sql` para criar aulas de exemplo.
@@ -8,7 +15,7 @@ React + Vite, React Router, TanStack Query, Supabase Auth e PostgreSQL. Sem modo
 update public.perfis set perfil='admin' where user_id=(select id from auth.users where email='EMAIL_DO_ADMIN');
 ```
 3. Copie `.env.example` para `.env.local` e preencha a URL do projeto e a chave pública anon/publishable (nunca service_role).
-4. Execute `npm install`, `npm run dev` e `npm run build`. Entre com as duas contas separadamente.
+4. Execute `npm install`, `npm run dev` e `npm run build`. Entre com as duas contas separadamente. Quando as variáveis estiverem presentes, o modo Supabase é selecionado automaticamente.
 5. Publique no GitHub sem `.env.local`, importe na Vercel, configure as mesmas variáveis de ambiente e publique. O arquivo vercel.json permite acesso direto às rotas.
 
 ## Arquitetura
@@ -21,4 +28,4 @@ update public.perfis set perfil='admin' where user_id=(select id from auth.users
 - Verificar logout, rota administrativa com aluno, loading, erro de rede, sucesso, tela móvel e links publicados.
 - Preencher ENTREGA.txt com links reais e gravar vídeo não listado. Não incluir node_modules nem credenciais.
 
-Limitação: dependências não disponíveis no cache deste ambiente; build e SQL/RLS não foram executados. Não há projeto Supabase remoto provisionado neste pacote.
+O build depende da instalação das dependências com `npm install`. O modo Supabase ainda exige executar o schema, o seed e a homologação em um projeto remoto próprio.
