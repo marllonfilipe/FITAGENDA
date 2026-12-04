@@ -3,7 +3,7 @@ create table if not exists public.perfis (
  id_perfil bigint generated always as identity primary key,
  user_id uuid not null unique references auth.users(id) on delete cascade,
  nome text not null,
- perfil text not null default 'user' check (perfil in ('admin','user')),
+ perfil text not null default 'user' check (perfil in ('admin','user','professor')),
  created_at timestamptz not null default now()
 );
 create table if not exists public.modalidades (
@@ -41,7 +41,7 @@ create unique index if not exists uniq_reserva_ativa on public.agendamentos(id_h
 
 -- SECURITY DEFINER evita recursão da política de leitura de perfis.
 create or replace function public.is_admin() returns boolean language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.perfis p where p.user_id=(select auth.uid()) and p.perfil='admin');
+ select exists(select 1 from public.perfis p where p.user_id=(select auth.uid()) and p.perfil in ('admin','professor'));
 $$;
 revoke all on function public.is_admin() from public;
 grant execute on function public.is_admin() to authenticated;
@@ -85,7 +85,16 @@ drop policy "Admin ou titular cancela" on public.agendamentos;
 drop policy "Admin exclui reservas" on public.agendamentos;
 revoke insert,update,delete on public.agendamentos from authenticated,anon;
 revoke insert,update,delete on public.perfis from authenticated,anon;
-create or replace function public.criar_perfil() returns trigger language plpgsql security definer set search_path='' as $$ begin insert into public.perfis(user_id,nome) values(new.id,coalesce(nullif(new.raw_user_meta_data->>'nome',''),new.email,'Aluno')); return new; end; $$;
+create or replace function public.criar_perfil() returns trigger language plpgsql security definer set search_path='' as $
+declare v_perfil text;
+begin
+  v_perfil := case when new.raw_user_meta_data->>'perfil' = 'professor' then 'professor' else 'user' end;
+  insert into public.perfis(user_id,nome,perfil)
+  values(new.id,coalesce(nullif(new.raw_user_meta_data->>'nome',''),new.email,'Aluno'),v_perfil)
+  on conflict (user_id) do update set nome=excluded.nome, perfil=excluded.perfil;
+  return new;
+end;
+$;
 create trigger criar_perfil_auth after insert on auth.users for each row execute function public.criar_perfil();
 insert into public.perfis(user_id,nome) select id,coalesce(email,'Aluno') from auth.users on conflict(user_id) do nothing;
 create function public.reservar_horario(p_horario bigint) returns void language plpgsql security definer set search_path='' as $$
@@ -108,3 +117,12 @@ drop policy "Todos autenticados veem horários" on public.horarios;
 create policy horario_leitura on public.horarios for select to authenticated using(public.is_admin() or status='disponível' or exists(select 1 from public.agendamentos a where a.id_horario=horarios.id_horario and a.user_id=auth.uid()));
 create function public.validar_capacidade() returns trigger language plpgsql security definer set search_path='' as $$ begin if new.vaga < (select count(*) from public.agendamentos where id_horario=old.id_horario and status='confirmado') then raise exception 'Capacidade inferior às reservas confirmadas'; end if; return new; end; $$;
 create trigger validar_capacidade before update on public.horarios for each row execute function public.validar_capacidade();
+
+
+-- Permissões necessárias para o PostgREST e para gravações autenticadas.
+alter table public.perfis drop constraint if exists perfis_perfil_check;
+alter table public.perfis add constraint perfis_perfil_check check (perfil in ('admin','user','professor'));
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.perfis, public.modalidades, public.treinos, public.horarios, public.agendamentos to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
