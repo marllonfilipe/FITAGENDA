@@ -1,0 +1,13 @@
+ALUNO: Marllon Filipe Costa Santos
+PROJETO: FitAgenda — Sistema de Agendamento de Academia
+
+URL DA APLICAÇÃO PUBLICADA:
+PENDENTE — inserir URL após deploy
+
+REPOSITÓRIO GITHUB:
+PENDENTE — inserir URL após publicação
+
+VÍDEO NO YOUTUBE — NÃO LISTADO:
+PENDENTE — inserir URL após publicação
+
+OBSERVAÇÃO: Código integrado ao Supabase; configuração e homologação pendentes conforme README.md.

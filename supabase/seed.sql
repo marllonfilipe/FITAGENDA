@@ -1,0 +1,3 @@
+insert into public.modalidades(nome,descricao,icon) values ('Musculação','Força e hipertrofia','💪'),('Funcional','Condicionamento','⚡'),('Yoga','Mobilidade e equilíbrio','🧘') on conflict(nome) do nothing;
+insert into public.treinos(id_modalidade,nome,descricao,duracao,nivel,professor) select id_modalidade,nome||' orientado',descricao,45,'Todos os níveis','Instrutor da academia' from public.modalidades m where not exists(select 1 from public.treinos t where t.id_modalidade=m.id_modalidade);
+insert into public.horarios(id_treino,data,horario,vaga) select id_treino,(now() at time zone 'America/Sao_Paulo')::date+d,'18:00',15 from public.treinos cross join generate_series(1,6) d on conflict do nothing;
