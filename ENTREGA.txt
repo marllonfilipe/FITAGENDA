@@ -1,13 +1,12 @@
 ALUNO: Marllon Filipe Costa Santos
 PROJETO: FitAgenda - Sistema de Agendamento de Academia
 
-URL DA APLICA��O PUBLICADA:
+URL DA APLICAÇÃO PUBLICADA:
 https://fitagenda-two.vercel.app/
 
-REPOSIT�RIO GITHUB:
+REPOSITÓRIO GITHUB:
 https://github.com/marllonfilipe/FITAGENDA
 
-V�DEO NO YOUTUBE - N�O LISTADO:
+VÍDEO NO YOUTUBE - NÃO LISTADO:
 https://youtu.be/qwe2Gx4x1bo
-
 
